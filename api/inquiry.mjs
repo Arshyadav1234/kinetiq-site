@@ -7,6 +7,7 @@ const submissionPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const sheetWebhookPattern = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 const maxBody = 16 * 1024;
 
+
 function escapeHtml(text) {
   const entities = { '&':'&amp;', '<':'&lt;', '>':'&gt;' };
   return text.replace(/[&<>]/g, character => entities[character]);
