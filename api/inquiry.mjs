@@ -13,13 +13,27 @@ function escapeHtml(text) {
   return text.replace(/[&<>]/g, character => entities[character]);
 }
 
-function inquiryEmail(name, email, labels, message) {
+function attributionFields(input) {
+  const tag = value => typeof value === 'string' && /^[a-z][a-z0-9_.-]{0,47}$/.test(value) &&
+    !/\d{7}/.test(value) ? value : '';
+  const points = ['hero', 'navigation', 'services', 'faq', 'footer', 'contact-link', 'form'];
+  const campaign = tag(input?.campaign);
+  return [
+    ['Source', tag(input?.source) || 'unknown'],
+    ['Medium', tag(input?.medium) || 'unknown'],
+    ...(campaign ? [['Campaign', campaign]] : []),
+    ['Contact point', points.includes(input?.contactPoint) ? input.contactPoint : 'unknown']
+  ];
+}
+
+function inquiryEmail({ name, email, labels, message, attribution }) {
   const projectTypes = labels.join(', ');
   const subject = ['Kinetiq inquiry', projectTypes, name.replace(/\s+/g, ' ')].filter(Boolean).join(' — ');
   const fields = [
     ['Name', name],
     ['Reply email', email],
-    ['Project type', projectTypes || 'No category selected']
+    ['Project type', projectTypes || 'No category selected'],
+    ...attribution
   ];
   const replyHint = 'Reply to this email to reach the sender.';
   const text = [
@@ -47,7 +61,7 @@ function json(data, status, headers = {}) {
 }
 
 async function notifyByEmail(apiKey, recipient, sender, lead) {
-  const { name, email, labels, message, submissionId } = lead;
+  const { email, submissionId } = lead;
   const delivery = await fetch('https://api.resend.com/emails', {
     method:'POST',
     headers:{
@@ -59,25 +73,36 @@ async function notifyByEmail(apiKey, recipient, sender, lead) {
       from:sender,
       to:[recipient],
       reply_to:email,
-      ...inquiryEmail(name, email, labels, message)
+      ...inquiryEmail(lead)
     }),
     signal:AbortSignal.timeout(8000)
   });
-  if (!delivery.ok || !(await delivery.json())?.id) {
-    throw new Error('Resend delivery response ' + delivery.status);
-  }
+  return delivery.ok && Boolean((await delivery.json())?.id);
 }
 
 async function saveToSheet(url, secret, lead) {
+  // Keep the six-column Apps Script contract and its submission ID deduplication.
+  const { attribution, ...row } = lead;
+  const source = attribution.map(([key, value]) => key + ': ' + value).join(' | ');
+  row.message += '\n\n[Lead source] ' + source;
   const delivery = await fetch(url, {
     method:'POST',
     headers:{ 'Content-Type':'application/json' },
-    body:JSON.stringify({ ...lead, secret }),
+    body:JSON.stringify({ ...row, secret }),
     signal:AbortSignal.timeout(10000)
   });
-  if (!delivery.ok || (await delivery.json())?.ok !== true) {
-    throw new Error('Google Sheets did not confirm the write.');
+  return delivery.ok && (await delivery.json())?.ok === true;
+}
+
+// Both destinations deduplicate by submission ID. Only retry the unconfirmed one.
+async function deliver(send) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt) await new Promise(resolve => setTimeout(resolve, 500));
+    try {
+      if (await send()) return 'confirmed';
+    } catch { /* Network failures and unreadable replies are unconfirmed. */ }
   }
+  return 'unconfirmed';
 }
 
 export default {
@@ -128,25 +153,30 @@ export default {
     const apiKey = process.env.RESEND_API_KEY?.trim();
     const recipient = process.env.INQUIRY_TO?.trim();
     const sender = process.env.INQUIRY_FROM?.trim() || 'Kinetiq <onboarding@resend.dev>';
-    if (!apiKey || !recipient) {
-      return json({ error:'The form is not connected yet. You can still reach us on Instagram or Telegram.' }, 503);
-    }
     const sheetUrl = process.env.LEADS_WEBHOOK_URL?.trim();
     const sheetSecret = process.env.LEADS_WEBHOOK_SECRET?.trim();
-    if (Boolean(sheetUrl || sheetSecret) && (!sheetWebhookPattern.test(sheetUrl) || !/^[a-f0-9]{64}$/i.test(sheetSecret))) {
-      console.error('Google Sheets inquiry configuration is incomplete.');
+    const mailReady = Boolean(apiKey && recipient);
+    const sheetReady = sheetWebhookPattern.test(sheetUrl) && /^[a-f0-9]{64}$/i.test(sheetSecret);
+    if (!mailReady && !sheetReady) {
+      console.error('Inquiry delivery is not configured.');
       return json({ error:'The form is not connected yet. You can still reach us on Instagram or Telegram.' }, 503);
     }
     const lead = {
       name, email, message, submissionId:input.submissionId,
+      attribution:attributionFields(input.attribution),
       labels:[...new Set(input.services)].map(service => services.get(service))
     };
-    const deliveries = [notifyByEmail(apiKey, recipient, sender, lead)];
-    if (sheetUrl) deliveries.push(saveToSheet(sheetUrl, sheetSecret, lead));
-    const [mailResult, sheetResult] = await Promise.allSettled(deliveries);
-    if (mailResult.status === 'rejected') console.error('Inquiry email delivery failed.');
-    if (sheetResult?.status === 'rejected') console.error('Google Sheets lead write failed.');
-    if (mailResult.status === 'fulfilled' && sheetResult?.status !== 'rejected') return json({ ok:true }, 200);
+    const [mail, sheet] = await Promise.all([
+      mailReady ? deliver(() => notifyByEmail(apiKey, recipient, sender, lead)) : 'unconfigured',
+      sheetReady ? deliver(() => saveToSheet(sheetUrl, sheetSecret, lead)) : 'unconfigured'
+    ]);
+    const received = mail === 'confirmed' || sheet === 'confirmed';
+    const event = received ? 'inquiry_received' : 'inquiry_unconfirmed';
+    // Log only server-confirmed outcomes. Contact details and campaign labels stay private.
+    const outcome = JSON.stringify({ event, mail, sheet });
+    if (mail === 'confirmed' && sheet === 'confirmed') console.info(outcome);
+    else console.error(outcome);
+    if (received) return json({ ok:true }, 200);
     return json({ error:'We couldn’t confirm delivery. Try again or message us directly.' }, 502);
   }
 };

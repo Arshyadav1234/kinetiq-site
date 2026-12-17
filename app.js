@@ -2208,14 +2208,14 @@ mountHeadings();
       workChapter.goToProject(Number(link.dataset.proof), event.detail === 0);
     });
   }
-  const preselectServices = mountContact(contact);
+  const openInquiry = mountContact(contact);
   for (const link of document.querySelectorAll('a[href="#contact"]')) {
     link.addEventListener('click', event => {
       if (modifiedClick(event)) return;
       event.preventDefault();
       const panel = link.hasAttribute('data-service-contact') &&
         destination.querySelector('.service-trigger[aria-expanded="true"]')?.closest('[data-services]');
-      if (panel) preselectServices(panel.dataset.services.split(' '));
+      openInquiry(link, panel ? panel.dataset.services.split(' ') : null);
       goToStop(contactStop);
       contact.querySelector('fieldset').focus({ preventScroll:true });
     });
@@ -3053,6 +3053,54 @@ document.querySelectorAll('.faq-row').forEach(row => {
   });
 });
 
+// Keep attribution on this page only. Send labels with the enquiry, never a
+// full referring URL, search query, click ID or visitor identifier.
+function inquiryAttribution() {
+  const query = new URLSearchParams(location.search);
+  const tag = key => {
+    const value = query.get(key)?.trim().toLowerCase() || '';
+    return /^[a-z][a-z0-9_.-]{0,47}$/.test(value) && !/\d{7}/.test(value) ? value : '';
+  };
+  const sourceTag = tag('utm_source');
+  let host = '';
+  try {
+    if (document.referrer) {
+      const referrer = new URL(document.referrer);
+      if (referrer.origin !== location.origin) host = referrer.hostname;
+    }
+  } catch { /* A missing or invalid referrer is a normal visit. */ }
+
+  const channels = [
+    ['gemini', 'ai', 'gemini.google.com'],
+    ['chatgpt', 'ai', 'chatgpt.com', 'chat.openai.com'],
+    ['perplexity', 'ai', 'perplexity.ai'],
+    ['claude', 'ai', 'claude.ai'],
+    ['copilot', 'ai', 'copilot.microsoft.com'],
+    ['google', 'organic', 'google.com', 'google.co.in', 'google.co.uk'],
+    ['bing', 'organic', 'bing.com'],
+    ['duckduckgo', 'organic', 'duckduckgo.com'],
+    ['instagram', 'social', 'instagram.com'],
+    ['linkedin', 'social', 'linkedin.com', 'lnkd.in'],
+    ['telegram', 'social', 't.me', 'telegram.org'],
+    ['facebook', 'social', 'facebook.com'],
+    ['x', 'social', 'x.com', 'twitter.com', 't.co'],
+    ['whatsapp', 'social', 'whatsapp.com', 'wa.me'],
+    ['youtube', 'social', 'youtube.com', 'youtu.be']
+  ];
+  const paidGoogle = Boolean(query.get('gclid')) && (!sourceTag || sourceTag === 'google');
+  const origin = sourceTag || (paidGoogle ? 'google' : host);
+  const channel = channels.find(([name, , ...domains]) =>
+    (sourceTag || paidGoogle) && name === origin ||
+    domains.some(domain => origin === domain || origin.endsWith('.' + domain))
+  );
+  return {
+    source:channel?.[0] || sourceTag || (host ? 'referral' : 'direct-or-unknown'),
+    medium:tag('utm_medium') || (paidGoogle ? 'cpc' : channel?.[1]) ||
+      (sourceTag ? 'tagged' : host ? 'referral' : 'unknown'),
+    campaign:tag('utm_campaign')
+  };
+}
+
 function mountContact(section) {
   const form = section.querySelector('#inquiry-form');
   const chips = [...section.querySelectorAll('[data-service]')];
@@ -3076,6 +3124,8 @@ function mountContact(section) {
   let copyPending = false;
   let submitting = false;
   let attempt;
+  const attribution = inquiryAttribution();
+  let contactPoint = location.hash === '#contact' ? 'contact-link' : 'form';
 
   const selectedChips = () => chips.filter(chip => chip.getAttribute('aria-pressed') === 'true');
 
@@ -3144,7 +3194,10 @@ function mountContact(section) {
       companyWebsite:form.elements.companyWebsite.value
     };
     const signature = JSON.stringify(payload);
-    if (attempt?.signature !== signature) attempt = { signature, id:crypto.randomUUID(), sent:false };
+    // Retries must keep both the ID and the original notification content.
+    if (attempt?.signature !== signature) {
+      attempt = { signature, id:crypto.randomUUID(), sent:false, attribution:{ ...attribution, contactPoint } };
+    }
     if (attempt.sent) {
       sendStatus.textContent = 'This inquiry has already been sent.';
       return;
@@ -3158,8 +3211,9 @@ function mountContact(section) {
       const response = await fetch(form.action, {
         method:'POST',
         headers:{ 'Content-Type':'application/json' },
-        body:JSON.stringify({ ...payload, submissionId:attempt.id }),
-        signal:AbortSignal.timeout(12000)
+        referrerPolicy:'no-referrer',
+        body:JSON.stringify({ ...payload, submissionId:attempt.id, attribution:attempt.attribution }),
+        signal:AbortSignal.timeout(24000)
       });
       const result = await response.json().catch(() => null);
       if (!response.ok || result?.ok !== true) {
@@ -3206,7 +3260,12 @@ function mountContact(section) {
     }
   });
   updateLinks();
-  return services => {
+  return (link, services) => {
+    contactPoint = link.matches('[data-service-contact]') ? 'services'
+      : link.matches('.primary') ? 'hero'
+      : link.matches('.faq-contact') ? 'faq'
+      : link.matches('.footer-pill') ? 'footer' : 'navigation';
+    if (!services) return;
     chips.forEach(chip => chip.setAttribute('aria-pressed', String(services.includes(chip.dataset.service))));
     clearSendFeedback();
   };
