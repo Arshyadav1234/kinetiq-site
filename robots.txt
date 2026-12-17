@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kinetiqsystems.vercel.app/sitemap.xml
