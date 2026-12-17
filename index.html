@@ -32,7 +32,8 @@
   <link rel="stylesheet" href="styles.css?v=wheel-recovery">
   <script src="app.js?v=inquiry-format" defer></script>
   <script>
-    if (location.protocol === 'https:') {
+    // Keep local and preview traffic out of production analytics.
+    if (location.origin === 'https://kinetiqsystems.vercel.app') {
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
       const analytics = document.createElement('script');
       analytics.src = '/_vercel/insights/script.js';
