@@ -18,10 +18,12 @@ function attributionFields(input) {
     !/\d{7}/.test(value) ? value : '';
   const points = ['hero', 'navigation', 'services', 'faq', 'footer', 'contact-link', 'form'];
   const campaign = tag(input?.campaign);
+  const pages = ['website-development', 'business-automation', 'ai-agent-development'];
   return [
     ['Source', tag(input?.source) || 'unknown'],
     ['Medium', tag(input?.medium) || 'unknown'],
     ...(campaign ? [['Campaign', campaign]] : []),
+    ...(pages.includes(input?.page) ? [['Service page', input.page]] : []),
     ['Contact point', points.includes(input?.contactPoint) ? input.contactPoint : 'unknown']
   ];
 }

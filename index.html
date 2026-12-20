@@ -50,6 +50,7 @@
             "itemOffered": {
               "@type": "Service",
               "name": "Website development and redesign",
+              "url": "https://kinetiqsystems.vercel.app/website-development/",
               "description": "Design and development of business websites and web platforms, including the DreamShowz website redesign."
             }
           },
@@ -58,6 +59,7 @@
             "itemOffered": {
               "@type": "Service",
               "name": "Workflow automation",
+              "url": "https://kinetiqsystems.vercel.app/business-automation/",
               "description": "Custom integrations that connect business tools and automate repetitive work with review and approval steps."
             }
           },
@@ -66,6 +68,7 @@
             "itemOffered": {
               "@type": "Service",
               "name": "AI agent development",
+              "url": "https://kinetiqsystems.vercel.app/ai-agent-development/",
               "description": "AI agents for tasks such as collecting sources and preparing research drafts for human review."
             }
           },
@@ -97,7 +100,14 @@
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=wheel-recovery">
-  <script src="app.js?v=lead-source-1" defer></script>
+  <style>
+    /* Give the existing chips a full clickable surface without changing their size. */
+    .cap-scope li:has(> a) { position:relative; }
+    .cap-scope li > a::after { content:""; position:absolute; inset:-2px -1px; }
+    .cap-scope li > a:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:2px; }
+  </style>
+  <script src="inquiry.js?v=services-1" defer></script>
+  <script src="app.js?v=services-1" defer></script>
   <script>
     // Keep local and preview traffic out of production analytics.
     if (location.origin === 'https://kinetiqsystems.vercel.app') {
@@ -299,7 +309,7 @@
                       <p>A better place for your business online. A custom tool for the way your team works. We take it from
                         design to a working product.</p>
                       <ul aria-label="Website and app capabilities">
-                        <li>Business websites</li>
+                        <li><a href="/website-development/">Business websites</a></li>
                         <li>Web platforms</li>
                         <li>Custom tools & apps</li>
                       </ul>
@@ -329,8 +339,8 @@
                       <p>Connect your tools, cut repetitive work and put agents to work on the complex tasks. Built around
                         your process, with review and control where you need them.</p>
                       <ul aria-label="Automation capabilities">
-                        <li>Custom integrations</li>
-                        <li>Research agents</li>
+                        <li><a href="/business-automation/">Custom integrations</a></li>
+                        <li><a href="/ai-agent-development/">Research agents</a></li>
                         <li>Approval workflows</li>
                       </ul>
                     </div>

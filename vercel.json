@@ -5,6 +5,11 @@
       "source": "/index.html",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/:service(website-development|business-automation|ai-agent-development)/index.html",
+      "destination": "/:service/",
+      "permanent": true
     }
   ]
 }
