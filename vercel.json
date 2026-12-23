@@ -10,6 +10,11 @@
       "source": "/:service(website-development|business-automation|ai-agent-development)/index.html",
       "destination": "/:service/",
       "permanent": true
+    },
+    {
+      "source": "/case-studies/:study(dreamshowz|research-agent)/index.html",
+      "destination": "/case-studies/:study/",
+      "permanent": true
     }
   ]
 }

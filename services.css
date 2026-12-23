@@ -192,6 +192,8 @@
 .case-heading h2 { font-weight:500; margin:0; font-size:clamp(46px,5.1vw,84px); line-height:1.02; letter-spacing:-.064em; text-wrap:balance; }
 .case-heading h2 span { display:block; color:var(--work-muted); }
 .case-heading .inline-link { margin-top:14px; }
+.study-actions { display:flex; align-items:center; flex-wrap:wrap; column-gap:24px; }
+.study-actions .inline-link:first-child { font-weight:600; }
 .walkthrough { display:grid; grid-template-columns:1.5fr 1fr; gap:7%; align-items:start; margin-top:clamp(44px,6vw,94px); }
 .case-view {
   --case-accent:#c6ff3d; position:sticky; top:max(calc(var(--nav-height) + 16px),var(--pin-top,18svh));

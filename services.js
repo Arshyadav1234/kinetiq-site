@@ -32,6 +32,11 @@
     if (!event.target.closest('.nav-shortcuts')) closeMenu();
   });
 
+  // Case studies share this header and pass the original visit to the service form.
+  if (document.body.hasAttribute('data-study')) {
+    inquiryAttribution();
+    return;
+  }
   const openInquiry = mountContact(document.getElementById('contact'));
   document.querySelectorAll('a[href="#contact"]').forEach(link => {
     link.addEventListener('click', event => {
@@ -80,6 +85,7 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const story = document.querySelector('.walkthrough');
+  if (!story) return;
   const display = story.querySelector('.case-view');
   const steps = [...story.querySelectorAll('.frame-copy')];
   const controls = [...story.querySelectorAll('[data-shot-index]')];
