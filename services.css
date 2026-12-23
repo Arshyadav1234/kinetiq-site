@@ -244,7 +244,13 @@
 [data-frame="2"] .screen-tour { transform:translate(-4%,-5%) rotateY(-5deg) rotateZ(1.5deg); }
 .walkthrough:not([data-frame="0"]) .new-site { clip-path:inset(0); }
 [data-frame="2"] .new-site { transform:scale(1.68); }
-.quote-focus { position:absolute; inset:8% 5% auto auto; width:24%; height:13%; border-radius:6px; box-shadow:0 0 0 2px #364621,0 0 0 4px var(--lime),0 0 0 800px #0003; opacity:0; }
+/* The button occupies (1099,43)–(1270,91) in the 1351 × 768 image. Zoom both together. */
+.quote-focus {
+  position:absolute; left:calc(100% * 1099 / 1351); top:calc(100% * 43 / 768);
+  width:calc(100% * 171 / 1351); height:calc(100% * 48 / 768);
+  border-radius:6% / 21%; pointer-events:none; opacity:0;
+  box-shadow:0 0 0 1.75px #1116,0 0 0 3px var(--lime),0 0 0 800px #0003;
+}
 [data-frame="2"] .quote-focus { opacity:1; transition:opacity .45s .7s; }
 .delivery-note { position:absolute; display:flex; align-items:center; gap:13px; bottom:12%; right:6%; padding:14px 18px; background:#171a15; border:1px solid #ffffff54; box-shadow:0 12px 32px #0005; border-radius:10px; opacity:0; transform:translateY(16px); transition:opacity .2s,transform .3s; }
 .delivery-note>span { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--lime); color:#101211; }
