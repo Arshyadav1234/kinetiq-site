@@ -89,10 +89,12 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css?v=wheel-recovery">
-  <link rel="stylesheet" href="/services.css?v=1">
+  <link rel="stylesheet" href="/services.css?v=2">
   <script>try { if (localStorage.getItem('kinetiq-home-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
+  <link rel="stylesheet" href="/service-menu.css?v=1">
+  <script src="/service-menu.js?v=1" defer></script>
   <script src="/inquiry.js?v=services-1" defer></script>
-  <script src="/services.js?v=1" defer></script>
+  <script src="/services.js?v=2" defer></script>
   <script>
     // Keep local and preview traffic out of production analytics.
     if (location.origin === 'https://kinetiqsystems.vercel.app') {
@@ -114,7 +116,17 @@
         </svg>
       </button>
       <div class="nav-shortcut-links" id="nav-shortcut-links">
-        <a href="#services">Services</a>
+        <div class="service-picker">
+          <button type="button" aria-expanded="false" aria-controls="service-destinations">Services
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+          <div class="service-destinations" id="service-destinations">
+            <a href="/#work">All services <span aria-hidden="true">↗</span></a>
+            <a href="/website-development/">Website development <span aria-hidden="true">↗</span></a>
+            <a href="/business-automation/">Business automation <span aria-hidden="true">↗</span></a>
+            <a href="/ai-agent-development/" aria-current="page">AI agent development <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
         <a href="#example">Example</a>
         <a href="#faq">FAQ</a>
       </div>
@@ -168,28 +180,73 @@
       </figure>
     </section>
     <section class="service-case" id="example" aria-labelledby="example-title">
-      <div class="wrap split">
-        <div>
-          <p class="overline">01 / Research agent</p>
-          <h2 id="example-title">Research on a schedule. <span>The editor decides.</span></h2>
+      <div class="wrap">
+        <div class="case-heading">
+          <div>
+            <p class="overline">01 / Client workflow / Editorial research</p>
+            <h2 id="example-title">One word changes <span>the whole story.</span></h2>
+          </div>
+          <div class="service-story">
+            <p>For a geopolitics creator, Kinetiq built a research agent that prepares sourced drafts three times a day. This illustrative edit shows why the creator keeps the final say.</p>
+            <a class="inline-link" href="/#research-title">Try the editorial desk <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
-        <div class="service-story">
-          <p>A geopolitics creator needed a way to review new material throughout the day. Kinetiq built a research agent that prepares sourced drafts three times a day and leaves the final edit with the creator.</p>
-          <p>In the sample, the agenda says shipping routes will be discussed. It gives no outcome. A reviewer can check that distinction in the source note, edit the headline and approve the wording before publication.</p>
-          <a class="inline-link" href="/#research-title">Try the editorial desk <span aria-hidden="true">↗</span></a>
+        <div class="walkthrough" data-frame="0">
+          <div class="case-view">
+            <div class="case-head"><strong>Editorial review</strong><span>Illustrative edit</span></div>
+            <div class="case-art">
+              <div class="edit-desk">
+                <div class="edition"><b>Field notes</b><span>TRADE / 01</span></div>
+                <div class="sheet-state reading"><small>Source · Meeting agenda</small><p>“Delegates will <mark>discuss</mark> shipping routes when trade talks resume.”</p><em>Source attached</em></div>
+                <div class="sheet-state checking"><small>Example draft · Check the claim</small><p>Delegates <del>agreed</del> on shipping routes at trade talks.</p><em>Unsupported by the agenda</em></div>
+                <div class="sheet-state ready"><small>Revised headline</small><p>Shipping routes <mark>on the agenda</mark> as trade talks resume.</p><em>Awaiting editor approval</em></div>
+              </div>
+            </div>
+            <div class="story-nav" aria-label="Example steps" role="group" hidden>
+              <span class="frame-counter" aria-hidden="true">01 / 03</span>
+              <button type="button" data-shot-index="0" aria-label="Step 1. Read the source" aria-current="step"><span></span></button>
+              <button type="button" data-shot-index="1" aria-label="Step 2. Catch the overclaim"><span></span></button>
+              <button type="button" data-shot-index="2" aria-label="Step 3. Send a draft for review"><span></span></button>
+            </div>
+          </div>
+          <ol class="frame-list">
+            <li class="frame-copy">
+              <div><span class="frame-number" aria-hidden="true">01</span>
+                <h3>Read the source</h3>
+                <p>The agenda puts shipping routes up for discussion. It says nothing about an agreement. The editor needs to see that difference without digging through a long brief.</p>
+              </div>
+            </li>
+            <li class="frame-copy">
+              <div><span class="frame-number" aria-hidden="true">02</span>
+                <h3>Catch the overclaim</h3>
+                <p>In this sample draft, “agreed” turns a discussion into a decision. With the source beside the draft, an editor can spot the error before it becomes a headline.</p>
+              </div>
+            </li>
+            <li class="frame-copy">
+              <div><span class="frame-number" aria-hidden="true">03</span>
+                <h3>Send a draft for review</h3>
+                <p>The revised line keeps to the source. The creator can compare it with the agenda, edit it or reject it. Publication stays with the editor.</p>
+              </div>
+            </li>
+          </ol>
         </div>
       </div>
     </section>
     <section class="wrap split scope" aria-labelledby="scope-title">
       <div>
-        <p class="overline">02 / Scope</p>
-        <h2 id="scope-title">How does a custom AI agent work?</h2>
+        <p class="overline">02 / What we build</p>
+        <h2 id="scope-title">What can we take <span>off your desk?</span></h2>
+        <svg class="scope-art" viewBox="0 0 420 240" aria-hidden="true"></svg>
       </div>
       <ol class="deliverables">
-          <li><span aria-hidden="true">01</span><div><h3>Choose the sources</h3><p>Start with the documents, feeds or business records the agent may read. Define what it should do when two sources disagree or information is missing.</p></div></li>
-          <li><span aria-hidden="true">02</span><div><h3>Give the agent a specific task</h3><p>Ask it to compare updates, summarise a request or draft a response. We test the output against examples your team has already reviewed.</p></div></li>
-          <li><span aria-hidden="true">03</span><div><h3>Set the approval boundary</h3><p>Decide which actions need a person. A draft can wait with its source notes until an editor approves, changes or rejects it.</p></div></li>
+          <li><span aria-hidden="true">01</span><div><h3>A morning research brief</h3><p>Collect updates from agreed sources and group related reports. Keep the references beside each summary so an editor can check it.</p><small>Source notes · Research summaries</small></div></li>
+          <li><span aria-hidden="true">02</span><div><h3>A first pass through incoming briefs</h3><p>Extract the project, date and open questions from a long message. Missing details become questions for the client.</p><small>Brief extraction · Draft replies</small></div></li>
+          <li><span aria-hidden="true">03</span><div><h3>A review step before action</h3><p>Give the reviewer the evidence and the proposed action together. Let them edit, approve or reject the draft before anything is sent.</p><small>Human review · Approval rules</small></div></li>
       </ol>
+      <div class="scope-invite">
+        <p>Have a task that needs judgement?</p>
+        <a class="inline-link" data-service-contact href="#contact">Discuss my agent <span aria-hidden="true">↗</span></a>
+      </div>
     </section>
     <section class="wrap split questions" id="faq" aria-labelledby="questions-title">
       <div>
@@ -207,6 +264,7 @@
     <section id="contact" data-page="ai-agent-development" class="inquiry" aria-labelledby="inquiry-title">
       <div class="inquiry-inner">
         <div class="inquiry-intro">
+          <div class="overline">04 / Start a project</div>
           <h2 id="inquiry-title">What should your agent handle?</h2>
           <p>Describe the input, the result you want to review and any action that needs your approval.</p>
         </div>

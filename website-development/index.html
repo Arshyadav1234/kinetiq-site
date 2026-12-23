@@ -89,10 +89,12 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css?v=wheel-recovery">
-  <link rel="stylesheet" href="/services.css?v=1">
+  <link rel="stylesheet" href="/services.css?v=2">
   <script>try { if (localStorage.getItem('kinetiq-home-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
+  <link rel="stylesheet" href="/service-menu.css?v=1">
+  <script src="/service-menu.js?v=1" defer></script>
   <script src="/inquiry.js?v=services-1" defer></script>
-  <script src="/services.js?v=1" defer></script>
+  <script src="/services.js?v=2" defer></script>
   <script>
     // Keep local and preview traffic out of production analytics.
     if (location.origin === 'https://kinetiqsystems.vercel.app') {
@@ -114,7 +116,17 @@
         </svg>
       </button>
       <div class="nav-shortcut-links" id="nav-shortcut-links">
-        <a href="#services">Services</a>
+        <div class="service-picker">
+          <button type="button" aria-expanded="false" aria-controls="service-destinations">Services
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+          <div class="service-destinations" id="service-destinations">
+            <a href="/#work">All services <span aria-hidden="true">↗</span></a>
+            <a href="/website-development/" aria-current="page">Website development <span aria-hidden="true">↗</span></a>
+            <a href="/business-automation/">Business automation <span aria-hidden="true">↗</span></a>
+            <a href="/ai-agent-development/">AI agent development <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
         <a href="#example">Example</a>
         <a href="#faq">FAQ</a>
       </div>
@@ -166,28 +178,76 @@
       </figure>
     </section>
     <section class="service-case" id="example" aria-labelledby="example-title">
-      <div class="wrap split">
-        <div>
-          <p class="overline">01 / Client work</p>
-          <h2 id="example-title">The work comes first. <span>The enquiry follows.</span></h2>
+      <div class="wrap">
+        <div class="case-heading">
+          <div>
+            <p class="overline">01 / Client work / DreamShowz</p>
+            <h2 id="example-title">Let them see the show. <span>Then ask for the date.</span></h2>
+          </div>
+          <div class="service-story">
+            <p>DreamShowz plans weddings and corporate events. We redesigned its website around the first question a client asks. What would my event look like?</p>
+            <a class="inline-link" href="https://www.dreamshowz.com/">Visit DreamShowz <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
-        <div class="service-story">
-          <p>The original DreamShowz homepage opened with a booking form. Before sharing their details, prospective clients had a more immediate question. What does a DreamShowz event feel like?</p>
-          <p>We moved the stage, lighting and crowd into the opening view. Visitors can watch the showreel, ask the chatbot a question or send an enquiry straight to the owner’s inbox.</p>
-          <a class="inline-link" href="https://www.dreamshowz.com/">Visit DreamShowz <span aria-hidden="true">↗</span></a>
+        <div class="walkthrough" data-frame="0">
+          <div class="case-view">
+            <div class="case-head"><strong>DreamShowz</strong><span>Website redesign</span></div>
+            <div class="case-art">
+              <div class="screen-tour">
+                <div class="tour-bar"><i></i><span>dreamshowz.com</span></div>
+                <div class="tour-image">
+                  <img class="old-site" src="/images/dreamshowz-before.webp" width="1351" height="768" alt="DreamShowz before the redesign" loading="lazy">
+                  <img class="new-site" src="/images/dreamshowz-after.webp" width="1351" height="768" alt="Redesigned DreamShowz homepage with showreel and quote options" loading="lazy">
+                  <i class="quote-focus" aria-hidden="true"></i>
+                </div>
+              </div>
+              <div class="delivery-note"><span aria-hidden="true">✓</span><div><small>Example notification</small><strong>Wedding enquiry received</strong></div></div>
+            </div>
+            <div class="story-nav" aria-label="Example steps" role="group" hidden>
+              <span class="frame-counter" aria-hidden="true">01 / 03</span>
+              <button type="button" data-shot-index="0" aria-label="Step 1. The first impression" aria-current="step"><span></span></button>
+              <button type="button" data-shot-index="1" aria-label="Step 2. Put the stage up front"><span></span></button>
+              <button type="button" data-shot-index="2" aria-label="Step 3. Keep the conversation close"><span></span></button>
+            </div>
+          </div>
+          <ol class="frame-list">
+            <li class="frame-copy">
+              <div><span class="frame-number" aria-hidden="true">01</span>
+                <h3>The first impression</h3>
+                <p>The old homepage led with a form. Someone planning a wedding still had to scroll to find out if the studio could create the atmosphere they wanted.</p>
+              </div>
+            </li>
+            <li class="frame-copy">
+              <div><span class="frame-number" aria-hidden="true">02</span>
+                <h3>Put the stage up front</h3>
+                <p>Now the first screen shows the stage, the lighting and the crowd. Visitors can play the showreel to see how the team brings an event to life.</p>
+              </div>
+            </li>
+            <li class="frame-copy">
+              <div><span class="frame-number" aria-hidden="true">03</span>
+                <h3>Keep the conversation close</h3>
+                <p>A quote button stays in reach. The chatbot handles initial questions, and the enquiry form sends the brief to the owner’s inbox.</p>
+              </div>
+            </li>
+          </ol>
         </div>
       </div>
     </section>
     <section class="wrap split scope" aria-labelledby="scope-title">
       <div>
-        <p class="overline">02 / Scope</p>
-        <h2 id="scope-title">What goes into a business website?</h2>
+        <p class="overline">02 / What we build</p>
+        <h2 id="scope-title">From first visit <span>to first call.</span></h2>
+        <svg class="scope-art" viewBox="0 0 420 240" aria-hidden="true"></svg>
       </div>
       <ol class="deliverables">
-          <li><span aria-hidden="true">01</span><div><h3>Page planning</h3><p>We map the questions buyers ask before contacting you and match each one to a service page, a work sample or a short answer.</p></div></li>
-          <li><span aria-hidden="true">02</span><div><h3>Design and development</h3><p>We build the pages around your brand and test the reading order, navigation and forms on phones and larger screens.</p></div></li>
-          <li><span aria-hidden="true">03</span><div><h3>Search and enquiries</h3><p>We set up titles, canonical URLs and a sitemap, then connect the form to your inbox or lead tracker so you can follow up.</p></div></li>
+          <li><span aria-hidden="true">01</span><div><h3>A page for each decision</h3><p>Give each service its own page with a relevant example, answers to common objections and a way to ask for a quote.</p><small>Service pages · Project galleries</small></div></li>
+          <li><span aria-hidden="true">02</span><div><h3>A mobile booking path</h3><p>A customer following an Instagram link can browse the work, open a short form and share a brief without switching apps.</p><small>Mobile layouts · Enquiry forms</small></div></li>
+          <li><span aria-hidden="true">03</span><div><h3>A way to measure interest</h3><p>Connect search reporting and lead tracking. See which pages attract visits and which ones lead to conversations.</p><small>Search Console · Lead tracking</small></div></li>
       </ol>
+      <div class="scope-invite">
+        <p>Want a second look at your site?</p>
+        <a class="inline-link" data-service-contact href="#contact">Discuss my redesign <span aria-hidden="true">↗</span></a>
+      </div>
     </section>
     <section class="wrap split questions" id="faq" aria-labelledby="questions-title">
       <div>
@@ -196,7 +256,7 @@
         <a href="#contact" class="inline-link faq-contact">Ask us a question <span aria-hidden="true">↗</span></a>
       </div>
       <div class="question-list">
-          <details><summary>Can you redesign my existing site?<span aria-hidden="true">+</span></summary><p>Yes. Share your current URL and tell us where customers get stuck. We can keep the parts that work and plan redirects for any pages that need to move.</p></details>
+          <details><summary>Can you redesign my existing site?<span aria-hidden="true">+</span></summary><p>Yes. Share your current URL and tell us where customers get stuck. Tell us which pages already bring in enquiries. We can preserve those URLs and plan redirects for anything that moves.</p></details>
           <details><summary>Can you connect the site to my sales process?<span aria-hidden="true">+</span></summary><p>Yes. We can route enquiries to your inbox, a private spreadsheet or a supported CRM. Tell us who needs to receive each type of enquiry.</p></details>
           <details><summary>What affects the cost of a website?<span aria-hidden="true">+</span></summary><p>A portfolio with an enquiry form needs a different scope from a booking platform. Send the pages you need, any integrations and a sample of your existing content for an estimate.</p></details>
       </div>
@@ -204,6 +264,7 @@
     <section id="contact" data-page="website-development" class="inquiry" aria-labelledby="inquiry-title">
       <div class="inquiry-inner">
         <div class="inquiry-intro">
+          <div class="overline">04 / Start a project</div>
           <h2 id="inquiry-title">What should your website do?</h2>
           <p>Share your current URL if you have one, who the site is for and what visitors should do next.</p>
         </div>

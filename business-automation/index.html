@@ -89,10 +89,12 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css?v=wheel-recovery">
-  <link rel="stylesheet" href="/services.css?v=1">
+  <link rel="stylesheet" href="/services.css?v=2">
   <script>try { if (localStorage.getItem('kinetiq-home-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
+  <link rel="stylesheet" href="/service-menu.css?v=1">
+  <script src="/service-menu.js?v=1" defer></script>
   <script src="/inquiry.js?v=services-1" defer></script>
-  <script src="/services.js?v=1" defer></script>
+  <script src="/services.js?v=2" defer></script>
   <script>
     // Keep local and preview traffic out of production analytics.
     if (location.origin === 'https://kinetiqsystems.vercel.app') {
@@ -114,7 +116,17 @@
         </svg>
       </button>
       <div class="nav-shortcut-links" id="nav-shortcut-links">
-        <a href="#services">Services</a>
+        <div class="service-picker">
+          <button type="button" aria-expanded="false" aria-controls="service-destinations">Services
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+          <div class="service-destinations" id="service-destinations">
+            <a href="/#work">All services <span aria-hidden="true">↗</span></a>
+            <a href="/website-development/">Website development <span aria-hidden="true">↗</span></a>
+            <a href="/business-automation/" aria-current="page">Business automation <span aria-hidden="true">↗</span></a>
+            <a href="/ai-agent-development/">AI agent development <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
         <a href="#example">Example</a>
         <a href="#faq">FAQ</a>
       </div>
@@ -171,28 +183,77 @@
       </figure>
     </section>
     <section class="service-case" id="example" aria-labelledby="example-title">
-      <div class="wrap split">
-        <div>
-          <p class="overline">01 / Interactive example</p>
-          <h2 id="example-title">One enquiry. <span>A clear next step.</span></h2>
+      <div class="wrap">
+        <div class="case-heading">
+          <div>
+            <p class="overline">01 / Interactive example / Stock & quotes</p>
+            <h2 id="example-title">Can you fulfil <span>the whole order?</span></h2>
+          </div>
+          <div class="service-story">
+            <p>A buyer asks for a price and a delivery date. Before anyone replies, a workflow can match the product, check stock and flag a shortfall. Change the quantity to try both outcomes.</p>
+            <a class="inline-link" data-service-contact href="#contact">Plan an automation <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
-        <div class="service-story">
-          <p>A customer asks for a website quote. Someone usually has to copy the details into a sheet, choose who should reply and remind them to follow up. In this example, the form submission starts all three steps.</p>
-          <p>The workflow checks for a matching entry, assigns the enquiry by project type and prepares a follow-up task. If the request is unclear, a person reviews it before a reply goes out.</p>
-          <a class="inline-link" href="/website-development/">Explore website enquiry forms <span aria-hidden="true">↗</span></a>
+        <div class="walkthrough" data-frame="0">
+          <div class="case-view">
+            <div class="case-head"><strong>Quote desk</strong><span>Interactive sample</span></div>
+            <div class="case-art">
+              <div class="stock-desk">
+                <div class="stock-switch" role="group" aria-label="Sample order quantity">
+                  <button type="button" aria-pressed="false" data-qty="12">12 units</button>
+                  <button type="button" aria-pressed="true" data-qty="24">24 units</button>
+                </div>
+                <div class="stock-line"><span>Black desk lamp</span><small>DL–04</small></div>
+                <div class="inventory" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="stock-count"><span><b data-count>24</b> requested</span><span>18 available</span></div>
+                <div class="route-out" role="status"><i aria-hidden="true"></i><span data-route>Purchasing · Check 6 more units</span></div>
+              </div>
+            </div>
+            <div class="story-nav" aria-label="Example steps" role="group" hidden>
+              <span class="frame-counter" aria-hidden="true">01 / 03</span>
+              <button type="button" data-shot-index="0" aria-label="Step 1. Read the request" aria-current="step"><span></span></button>
+              <button type="button" data-shot-index="1" aria-label="Step 2. Check the stockroom"><span></span></button>
+              <button type="button" data-shot-index="2" aria-label="Step 3. Assign the next action"><span></span></button>
+            </div>
+          </div>
+          <ol class="frame-list">
+            <li class="frame-copy">
+              <div><span class="frame-number" aria-hidden="true">01</span>
+                <h3>Read the request</h3>
+                <p>A buyer asks for a batch of black desk lamps. The workflow matches the description to a product code. If the match is uncertain, the request goes to a person.</p>
+              </div>
+            </li>
+            <li class="frame-copy">
+              <div><span class="frame-number" aria-hidden="true">02</span>
+                <h3>Check the stockroom</h3>
+                <p>There are 18 lamps available. A request for 12 can move ahead. A request for 24 needs six more. Switch the order size to see the difference.</p>
+              </div>
+            </li>
+            <li class="frame-copy">
+              <div><span class="frame-number" aria-hidden="true">03</span>
+                <h3>Assign the next action</h3>
+                <p>For 12 lamps, sales gets a draft quote to review. For 24, the purchasing team gets a task to confirm when six more lamps can arrive. A person approves the reply.</p>
+              </div>
+            </li>
+          </ol>
         </div>
       </div>
     </section>
     <section class="wrap split scope" aria-labelledby="scope-title">
       <div>
-        <p class="overline">02 / Scope</p>
-        <h2 id="scope-title">Which tasks can you automate?</h2>
+        <p class="overline">02 / What we build</p>
+        <h2 id="scope-title">Where does work <span>get stuck?</span></h2>
+        <svg class="scope-art" viewBox="0 0 420 240" aria-hidden="true"></svg>
       </div>
       <ol class="deliverables">
-          <li><span aria-hidden="true">01</span><div><h3>Capture and route leads</h3><p>Use the selected service or location to assign an enquiry. Give the owner the original brief and a link to the record.</p></div></li>
-          <li><span aria-hidden="true">02</span><div><h3>Keep records in sync</h3><p>Update a spreadsheet or CRM when a status changes. Define which tool owns each field so a later update does not overwrite a correction.</p></div></li>
-          <li><span aria-hidden="true">03</span><div><h3>Handle approvals and exceptions</h3><p>Send a quote to the right reviewer, hold it until approval and flag a missing detail or failed update for a person to resolve.</p></div></li>
+          <li><span aria-hidden="true">01</span><div><h3>Between the inbox and sales</h3><p>A new lead arrives. Check for an existing record, save the brief and give one person responsibility for the next call.</p><small>Lead routing · CRM updates</small></div></li>
+          <li><span aria-hidden="true">02</span><div><h3>Between a quote and approval</h3><p>Compare a request with the current catalogue. Flag missing products, stock gaps or discounts that need a manager’s sign-off.</p><small>Product matching · Approvals</small></div></li>
+          <li><span aria-hidden="true">03</span><div><h3>Between payment and dispatch</h3><p>If a paid order fails to reach the warehouse, retry the update, check for duplicates and alert the dispatch team if it still needs attention.</p><small>Retries · Exception alerts</small></div></li>
       </ol>
+      <div class="scope-invite">
+        <p>Which handoff slows your team down?</p>
+        <a class="inline-link" data-service-contact href="#contact">Map my workflow <span aria-hidden="true">↗</span></a>
+      </div>
     </section>
     <section class="wrap split questions" id="faq" aria-labelledby="questions-title">
       <div>
@@ -210,8 +271,9 @@
     <section id="contact" data-page="business-automation" class="inquiry" aria-labelledby="inquiry-title">
       <div class="inquiry-inner">
         <div class="inquiry-intro">
+          <div class="overline">04 / Start a project</div>
           <h2 id="inquiry-title">Which task keeps repeating?</h2>
-          <p>Tell us what starts the process, which tools you use and where your team loses time.</p>
+          <p>Tell us what starts the task, which tools you use and where someone has to step in.</p>
         </div>
         <form class="inquiry-editor" id="inquiry-form" action="/api/inquiry" method="post" aria-labelledby="inquiry-brief-title">
           <h3 id="inquiry-brief-title">Project brief</h3>

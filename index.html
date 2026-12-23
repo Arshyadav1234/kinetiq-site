@@ -100,12 +100,8 @@
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=wheel-recovery">
-  <style>
-    /* Give the existing chips a full clickable surface without changing their size. */
-    .cap-scope li:has(> a) { position:relative; }
-    .cap-scope li > a::after { content:""; position:absolute; inset:-2px -1px; }
-    .cap-scope li > a:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:2px; }
-  </style>
+  <link rel="stylesheet" href="/service-menu.css?v=1">
+  <script src="/service-menu.js?v=1" defer></script>
   <script src="inquiry.js?v=services-1" defer></script>
   <script src="app.js?v=services-1" defer></script>
   <script>
@@ -129,7 +125,17 @@
         </svg>
       </button>
       <div class="nav-shortcut-links" id="nav-shortcut-links">
-        <a href="#work" data-chapter-link>Services</a>
+        <div class="service-picker">
+          <button type="button" aria-expanded="false" aria-controls="service-destinations">Services
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+          <div class="service-destinations" id="service-destinations">
+            <a href="#work" data-chapter-link>All services <span aria-hidden="true">↓</span></a>
+            <a href="/website-development/">Website development <span aria-hidden="true">↗</span></a>
+            <a href="/business-automation/">Business automation <span aria-hidden="true">↗</span></a>
+            <a href="/ai-agent-development/">AI agent development <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
         <a href="#selected-work" data-chapter-link>Work</a>
         <a href="#faq" data-chapter-link>FAQ</a>
       </div>
@@ -309,10 +315,13 @@
                       <p>A better place for your business online. A custom tool for the way your team works. We take it from
                         design to a working product.</p>
                       <ul aria-label="Website and app capabilities">
-                        <li><a href="/website-development/">Business websites</a></li>
+                        <li>Business websites</li>
                         <li>Web platforms</li>
                         <li>Custom tools & apps</li>
                       </ul>
+                      <div class="explore-services">
+                        <a href="/website-development/">Website development <span aria-hidden="true">↗</span></a>
+                      </div>
                     </div>
                     <div class="cap-proof">
                       <a class="proof-link" href="#dreamshowz-title" data-proof="0">
@@ -339,10 +348,14 @@
                       <p>Connect your tools, cut repetitive work and put agents to work on the complex tasks. Built around
                         your process, with review and control where you need them.</p>
                       <ul aria-label="Automation capabilities">
-                        <li><a href="/business-automation/">Custom integrations</a></li>
-                        <li><a href="/ai-agent-development/">Research agents</a></li>
+                        <li>Custom integrations</li>
+                        <li>Research agents</li>
                         <li>Approval workflows</li>
                       </ul>
+                      <div class="explore-services">
+                        <a href="/business-automation/">Business automation <span aria-hidden="true">↗</span></a>
+                        <a href="/ai-agent-development/">AI agent development <span aria-hidden="true">↗</span></a>
+                      </div>
                     </div>
                     <div class="cap-proof">
                       <a class="proof-link" href="#research-title" data-proof="1">
