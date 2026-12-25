@@ -1,6 +1,24 @@
 // Native links and static content keep each service usable without the home animation engine.
 (() => {
   const root = document.documentElement;
+  const nav = document.querySelector('header.nav');
+  const example = document.querySelector('.service-case');
+  const footer = document.querySelector('.service-footer');
+
+  // Use the homepage palette as each section crosses the bottom of the fixed header.
+  function syncHeader() {
+    const edge = nav.offsetHeight + 1;
+    const { top, bottom } = example.getBoundingClientRect();
+    const inFooter = footer.getBoundingClientRect().top <= edge;
+    root.classList.toggle('work-active', top <= edge && bottom > edge);
+    nav.classList.toggle('over-footer', inFooter);
+  }
+  const headerLayout = new ResizeObserver(syncHeader);
+  [nav, example.previousElementSibling, example, document.body].forEach(el => headerLayout.observe(el));
+  window.addEventListener('scroll', syncHeader, { passive: true });
+  window.addEventListener('pageshow', syncHeader);
+  syncHeader();
+
   const theme = document.getElementById('theme');
   function applyTheme(value) {
     root.dataset.theme = value;
