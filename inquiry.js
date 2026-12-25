@@ -96,6 +96,29 @@ function mountContact(section) {
   let contactPoint = location.hash === '#contact' ? 'contact-link' : 'form';
 
   const selectedChips = () => chips.filter(chip => chip.getAttribute('aria-pressed') === 'true');
+  let started = false;
+  let invalidReported = false;
+  function record(name, extra = {}) {
+    if (!globalThis.kinetiqTrack) return;
+    const selected = selectedChips();
+    const service = selected.length > 1 ? 'multiple' : selected[0]?.dataset.service || 'unspecified';
+    globalThis.kinetiqTrack(name, { service, contact_point:contactPoint, ...extra });
+  }
+  function start() {
+    if (started) return;
+    started = true;
+    record('inquiry_start');
+  }
+  // A single submit can invalidate several fields at once.
+  form.addEventListener('invalid', () => {
+    if (invalidReported) return;
+    invalidReported = true;
+    record('inquiry_error', { error_type:'validation' });
+    setTimeout(() => { invalidReported = false; }, 0);
+  }, true);
+  for (const field of [message, form.elements.name, form.elements.email]) {
+    field.addEventListener('input', start, { once:true });
+  }
 
   function clearSendFeedback() {
     message.setCustomValidity('');
@@ -135,6 +158,8 @@ function mountContact(section) {
 
   chips.forEach(chip => chip.addEventListener('click', () => {
     chip.setAttribute('aria-pressed', String(chip.getAttribute('aria-pressed') !== 'true'));
+    start();
+    if (chip.getAttribute('aria-pressed') === 'true') record('service_select', { service:chip.dataset.service });
     clearSendFeedback();
   }));
   message.addEventListener('input', updateLinks);
@@ -151,6 +176,7 @@ function mountContact(section) {
       return;
     }
     if (location.protocol === 'file:' || !globalThis.crypto?.randomUUID) {
+      record('inquiry_error', { error_type:'unsupported' });
       sendStatus.textContent = 'Open the hosted preview to send an inquiry. You can still copy this draft.';
       return;
     }
@@ -171,6 +197,10 @@ function mountContact(section) {
       return;
     }
     submitting = true;
+    start();
+    const fields = { contact_point:attempt.attribution.contactPoint,
+      service:payload.services.length > 1 ? 'multiple' : payload.services[0] || 'unspecified' };
+    record('inquiry_attempt', fields);
     send.disabled = true;
     send.setAttribute('aria-busy', 'true');
     sendLabel.textContent = 'Sending…';
@@ -185,12 +215,16 @@ function mountContact(section) {
       });
       const result = await response.json().catch(() => null);
       if (!response.ok || result?.ok !== true) {
+        record('inquiry_error', { ...fields, error_type:response.status >= 500 ? 'server' :
+          response.ok ? 'unconfirmed' : 'rejected' });
         sendStatus.textContent = result?.error || 'We couldn’t confirm delivery. Try again or copy your draft.';
         return;
       }
       attempt.sent = true;
       sendStatus.textContent = 'Inquiry sent.';
-    } catch {
+      record('generate_lead', fields);
+    } catch (error) {
+      record('inquiry_error', { ...fields, error_type:error?.name === 'TimeoutError' ? 'timeout' : 'network' });
       sendStatus.textContent = 'Connection interrupted. Try again or copy your draft.';
     } finally {
       submitting = false;
@@ -233,8 +267,10 @@ function mountContact(section) {
       : link.matches('.primary') ? 'hero'
       : link.matches('.faq-contact') ? 'faq'
       : link.matches('.footer-pill') ? 'footer' : 'navigation';
-    if (!services) return;
-    chips.forEach(chip => chip.setAttribute('aria-pressed', String(services.includes(chip.dataset.service))));
-    clearSendFeedback();
+    if (services) {
+      chips.forEach(chip => chip.setAttribute('aria-pressed', String(services.includes(chip.dataset.service))));
+      clearSendFeedback();
+    }
+    record('contact_click');
   };
 }
