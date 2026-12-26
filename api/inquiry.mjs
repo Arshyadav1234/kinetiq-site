@@ -18,7 +18,8 @@ function attributionFields(input) {
     !/\d{7}/.test(value) ? value : '';
   const points = ['hero', 'navigation', 'services', 'faq', 'footer', 'contact-link', 'form'];
   const campaign = tag(input?.campaign);
-  const pages = ['website-development', 'business-automation', 'ai-agent-development'];
+  const pages = ['website-development', 'business-automation', 'ai-agent-development',
+    'event-management-website-design', 'distributor-quotation-automation', 'ai-research-agent-for-creators'];
   return [
     ['Source', tag(input?.source) || 'unknown'],
     ['Medium', tag(input?.medium) || 'unknown'],

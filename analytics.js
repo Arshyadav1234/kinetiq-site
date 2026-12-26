@@ -1,4 +1,4 @@
-// Shared by all six pages. Never send form fields, full referrers or query strings.
+// Shared by public pages. Never send form fields, full referrers or query strings.
 (() => {
   const id = 'G-K896BHT7TL';
   if (!/^G-[A-Z0-9]+$/.test(id) || location.origin !== 'https://kinetiqsystems.vercel.app' ||
@@ -7,7 +7,10 @@
   const pages = {
     '/':'home', '/website-development/':'website', '/business-automation/':'automation',
     '/ai-agent-development/':'ai-agent', '/case-studies/dreamshowz/':'dreamshowz',
-    '/case-studies/research-agent/':'research-agent'
+    '/case-studies/research-agent/':'research-agent',
+    '/event-management-website-design/':'event-websites',
+    '/distributor-quotation-automation/':'distributor-quotes',
+    '/ai-research-agent-for-creators/':'creator-research'
   };
   const path = location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
   if (!Object.hasOwn(pages, path)) return;
@@ -39,7 +42,7 @@
     } catch { /* Analytics failures must never block submitting an enquiry. */ }
   }
   window.kinetiqTrack = track;
-  if (document.body.dataset.serviceType) track('service_view', { service:page });
+  if (document.body.dataset.serviceType) track('service_view', { service:document.body.dataset.serviceType });
   if (document.body.dataset.study) {
     const service = page === 'dreamshowz' ? 'website' : 'ai-agent';
     track('case_study_view', { service });

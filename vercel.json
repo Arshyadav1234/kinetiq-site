@@ -7,7 +7,7 @@
       "permanent": true
     },
     {
-      "source": "/:service(website-development|business-automation|ai-agent-development)/index.html",
+      "source": "/:service(website-development|business-automation|ai-agent-development|event-management-website-design|distributor-quotation-automation|ai-research-agent-for-creators)/index.html",
       "destination": "/:service/",
       "permanent": true
     },
