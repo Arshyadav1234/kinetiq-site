@@ -63,7 +63,7 @@ function json(data, status, headers = {}) {
   return Response.json(data, { status, headers:{ 'Cache-Control':'no-store', ...headers } });
 }
 
-async function notifyByEmail(apiKey, recipient, sender, lead) {
+async function notifyByEmail(apiKey, recipient, sender, lead, signal) {
   const { email, submissionId } = lead;
   const delivery = await fetch('https://api.resend.com/emails', {
     method:'POST',
@@ -78,12 +78,12 @@ async function notifyByEmail(apiKey, recipient, sender, lead) {
       reply_to:email,
       ...inquiryEmail(lead)
     }),
-    signal:AbortSignal.timeout(8000)
+    signal
   });
   return delivery.ok && Boolean((await delivery.json())?.id);
 }
 
-async function saveToSheet(url, secret, lead) {
+async function saveToSheet(url, secret, lead, signal) {
   // Keep the six-column Apps Script contract and its submission ID deduplication.
   const { attribution, ...row } = lead;
   const source = attribution.map(([key, value]) => key + ': ' + value).join(' | ');
@@ -92,17 +92,18 @@ async function saveToSheet(url, secret, lead) {
     method:'POST',
     headers:{ 'Content-Type':'application/json' },
     body:JSON.stringify({ ...row, secret }),
-    signal:AbortSignal.timeout(10000)
+    signal
   });
   return delivery.ok && (await delivery.json())?.ok === true;
 }
 
 // Both destinations deduplicate by submission ID. Only retry the unconfirmed one.
 async function deliver(send) {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    if (attempt) await new Promise(resolve => setTimeout(resolve, 500));
+  // Run both channels in parallel. Even three timeouts fit inside the form deadline.
+  for (const [delay, timeout] of [[0, 9500], [400, 6500], [1200, 4500]]) {
+    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
     try {
-      if (await send()) return 'confirmed';
+      if (await send(AbortSignal.timeout(timeout))) return 'confirmed';
     } catch { /* Network failures and unreadable replies are unconfirmed. */ }
   }
   return 'unconfirmed';
@@ -170,16 +171,18 @@ export default {
       labels:[...new Set(input.services)].map(service => services.get(service))
     };
     const [mail, sheet] = await Promise.all([
-      mailReady ? deliver(() => notifyByEmail(apiKey, recipient, sender, lead)) : 'unconfigured',
-      sheetReady ? deliver(() => saveToSheet(sheetUrl, sheetSecret, lead)) : 'unconfigured'
+      mailReady ? deliver(signal => notifyByEmail(apiKey, recipient, sender, lead, signal)) : 'unconfigured',
+      sheetReady ? deliver(signal => saveToSheet(sheetUrl, sheetSecret, lead, signal)) : 'unconfigured'
     ]);
-    const received = mail === 'confirmed' || sheet === 'confirmed';
-    const event = received ? 'inquiry_received' : 'inquiry_unconfirmed';
-    // Log only server-confirmed outcomes. Contact details and campaign labels stay private.
-    const outcome = JSON.stringify({ event, mail, sheet });
-    if (mail === 'confirmed' && sheet === 'confirmed') console.info(outcome);
+    const complete = mail === 'confirmed' && sheet === 'confirmed';
+    const partial = !complete && (mail === 'confirmed' || sheet === 'confirmed');
+    const event = complete ? 'inquiry_received' : partial ? 'inquiry_partial' : 'inquiry_unconfirmed';
+    // Correlate retries with the private Sheet without logging contact details.
+    const outcome = JSON.stringify({ event, submissionId:lead.submissionId, mail, sheet });
+    if (complete) console.info(outcome);
     else console.error(outcome);
-    if (received) return json({ ok:true }, 200);
+    if (complete) return json({ ok:true }, 200);
+    if (partial) return json({ ok:false, partial:true }, 202);
     return json({ error:'We couldn’t confirm delivery. Try again or message us directly.' }, 502);
   }
 };

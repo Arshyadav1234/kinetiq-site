@@ -4,6 +4,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script>
+    // Select the same layout as app.js before the first paint, even on a slow connection.
+    if (matchMedia('(max-width: 900px), (max-height: 560px), (pointer: coarse), (prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('reading-layout');
+    }
+  </script>
   <meta name="theme-color" content="#0a0a0b">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="description"
@@ -102,9 +108,9 @@
   <link rel="stylesheet" href="styles.css?v=wheel-recovery">
   <link rel="stylesheet" href="/service-menu.css?v=1">
   <script src="/service-menu.js?v=1" defer></script>
-  <script src="inquiry.js?v=p4-1" defer></script>
+  <script src="inquiry.js?v=p53" defer></script>
   <script src="/analytics.js?v=1" defer></script>
-  <script src="app.js?v=services-1" defer></script>
+  <script src="app.js?v=p53" defer></script>
   <script>
     // Keep local and preview traffic out of production analytics.
     if (location.origin === 'https://kinetiqsystems.vercel.app') {
@@ -226,11 +232,11 @@
                   <div class="redesign-table" id="dreamshowz-display">
                   <div class="comparison" style="--before-width:3%">
                     <div class="comparison-layer comparison-after asset-slot">
-                      <img loading="lazy" src="images/dreamshowz-after.webp" alt="Redesign with an event stage, showreel and enquiry options" decoding="async">
+                      <img fetchpriority="low" loading="lazy" src="images/dreamshowz-after.webp" alt="Redesign with an event stage, showreel and enquiry options" decoding="async">
                       <div class="asset-fallback" aria-hidden="true"><p>Redesigned website</p></div>
                     </div>
                     <div class="comparison-layer comparison-before asset-slot">
-                      <img loading="lazy" src="images/dreamshowz-before.webp" alt="Original homepage with a blue enquiry form above the event gallery" decoding="async">
+                      <img fetchpriority="low" loading="lazy" src="images/dreamshowz-before.webp" alt="Original homepage with a blue enquiry form above the event gallery" decoding="async">
                       <div class="asset-fallback" aria-hidden="true"><p>Original website</p></div>
                     </div>
                     <div class="compare-rule" aria-hidden="true"><span class="compare-grip"></span></div>
@@ -272,15 +278,15 @@
                 </div>
                 <div class="film-screen">
                   <div class="motion-media asset-slot">
-                    <img class="motion-poster" src="images/motion-poster.webp" alt="Ideas into code, the opening title of the Cursor study" loading="lazy" decoding="async">
+                    <img fetchpriority="low" class="motion-poster" src="images/motion-poster.webp" alt="Ideas into code, the opening title of the Cursor study" loading="lazy" decoding="async">
                     <video id="work-motion" data-src="images/motion.mp4" data-mobile-src="images/motion-mobile.mp4" controls muted loop playsinline preload="none" hidden aria-label="Cursor independent motion study"></video>
                     <div class="asset-fallback" aria-hidden="true"><p>Film preview unavailable</p></div>
                   </div>
                   <div class="film-playhead" aria-hidden="true"></div>
                   <div class="film-shots" role="group" aria-label="Jump to a shot">
-                    <button type="button" data-shot="3"><img loading="lazy" src="images/cursor-agent.webp" alt=""><span>Agent</span><time>00:03</time></button>
-                    <button type="button" data-shot="11"><img loading="lazy" src="images/cursor-tab.webp" alt=""><span>Tab</span><time>00:11</time></button>
-                    <button type="button" data-shot="15"><img loading="lazy" src="images/cursor-flow.webp" alt=""><span>Workflow</span><time>00:15</time></button>
+                    <button type="button" data-shot="3"><img fetchpriority="low" loading="lazy" src="images/cursor-agent.webp" alt=""><span>Agent</span><time>00:03</time></button>
+                    <button type="button" data-shot="11"><img fetchpriority="low" loading="lazy" src="images/cursor-tab.webp" alt=""><span>Tab</span><time>00:11</time></button>
+                    <button type="button" data-shot="15"><img fetchpriority="low" loading="lazy" src="images/cursor-flow.webp" alt=""><span>Workflow</span><time>00:15</time></button>
                   </div>
                   <div class="film-credit"><span>Motion design by kinetiq</span><span><time id="film-elapsed">00:00</time> / 00:23</span></div>
                 </div>
@@ -331,7 +337,7 @@
                       </a>
                       <p>A website designed and built for the DreamShowz business.</p>
                       <a class="service-preview" href="#dreamshowz-title" data-proof="0">
-                        <img src="images/dreamshowz-after.webp" loading="lazy" decoding="async" alt="DreamShowz homepage redesign">
+                        <img fetchpriority="low" src="images/dreamshowz-after.webp" loading="lazy" decoding="async" alt="DreamShowz homepage redesign">
                       </a>
                     </div>
                   </div>
@@ -399,7 +405,7 @@
                       </a>
                       <p>An independent product film, a self-initiated concept.</p>
                       <a class="service-preview" href="#motion-title" data-proof="2">
-                        <img src="images/motion-poster.webp" loading="lazy" decoding="async" alt="Opening title of the independent Cursor product film">
+                        <img fetchpriority="low" src="images/motion-poster.webp" loading="lazy" decoding="async" alt="Opening title of the independent Cursor product film">
                       </a>
                     </div>
                   </div>
@@ -551,8 +557,8 @@
     <div class="detail-grid">
       <div>
         <div class="detail-compare" style="--before-width:50%">
-          <img src="images/dreamshowz-after.webp" alt="DreamShowz redesign" loading="lazy" decoding="async">
-          <img class="detail-before" src="images/dreamshowz-before.webp" alt="DreamShowz before the redesign" loading="lazy" decoding="async">
+          <img fetchpriority="low" src="images/dreamshowz-after.webp" alt="DreamShowz redesign" loading="lazy" decoding="async">
+          <img fetchpriority="low" class="detail-before" src="images/dreamshowz-before.webp" alt="DreamShowz before the redesign" loading="lazy" decoding="async">
           <div class="compare-rule" aria-hidden="true"><span class="compare-grip"></span></div>
           <input id="compare-redesign" type="range" min="0" max="100" value="50" aria-label="Amount of the original site shown">
         </div>

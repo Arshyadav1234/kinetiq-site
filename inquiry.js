@@ -211,16 +211,23 @@ function mountContact(section) {
         headers:{ 'Content-Type':'application/json' },
         referrerPolicy:'no-referrer',
         body:JSON.stringify({ ...payload, submissionId:attempt.id, attribution:attempt.attribution }),
-        signal:AbortSignal.timeout(24000)
+        signal:AbortSignal.timeout(27000)
       });
       const result = await response.json().catch(() => null);
-      if (!response.ok || result?.ok !== true) {
+      if (response.status === 202 && result?.partial === true) {
+        attempt.partial = true;
+        record('inquiry_partial', fields);
+        sendStatus.textContent = 'Brief received. Full delivery unconfirmed. You can retry safely.';
+        return;
+      }
+      if (response.status !== 200 || result?.ok !== true) {
         record('inquiry_error', { ...fields, error_type:response.status >= 500 ? 'server' :
           response.ok ? 'unconfirmed' : 'rejected' });
         sendStatus.textContent = result?.error || 'We couldn’t confirm delivery. Try again or copy your draft.';
         return;
       }
       attempt.sent = true;
+      attempt.partial = false;
       sendStatus.textContent = 'Inquiry sent.';
       record('generate_lead', fields);
     } catch (error) {
@@ -230,7 +237,7 @@ function mountContact(section) {
       submitting = false;
       send.disabled = false;
       send.removeAttribute('aria-busy');
-      sendLabel.textContent = 'Send inquiry';
+      sendLabel.textContent = attempt.partial ? 'Retry delivery' : 'Send inquiry';
     }
   });
   send.disabled = false;

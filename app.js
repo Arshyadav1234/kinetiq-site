@@ -2575,12 +2575,18 @@ void main() {
   float tight = uRatio * uHalo * (1.0 + near);
   float wide = tight * 4.5;
 
+  // Pixels outside both the glow and the stroke have zero contribution.
+  float core = uPulseWidth * width + 0.35 * uRatio;
+  float cutoff = max(spacing * 2.4, max(width, core) + soft);
+  float ring = uSurge.y * exp(-pow((depth - uSurge.x) / uSurge.z, 2.0));
   float lines = 0.0;
   float body = 0.0;
   vec3 glow = vec3(0.0);
   float strokes = 0.0;
   for (int k = -3; k <= 3; k++) {
     float i = cell + float(k);
+    // The two offsets below can move the centre by at most .395 cells.
+    if ((abs(s * uCount - i - 0.5) - 0.396) * spacing > cutoff) continue;
     float id = mod(i, uCount);
     float h1 = hash(id);
     float h2 = hash(id + 17.0);
@@ -2589,6 +2595,7 @@ void main() {
     float center = (i + 0.5 + (h1 - 0.5) * 0.55) / uCount;
     center += 0.12 * sin(depth * (0.8 + h2 * 0.9) + uDrift * (0.4 + h3 * 0.5) + h4 * TAU) / uCount;
     float d = abs(s - center) * TAU * px;
+    if (d > cutoff) continue;
     float shade = 1.0 + uVariance * (h3 - 0.5) * 0.9;
     float reach = smoothstep(spacing * 2.4, spacing * 1.4, d);
 
@@ -2598,15 +2605,14 @@ void main() {
     float x = depth * uSpacing + uTime * uPulseSpeed * (0.55 + h2 * 0.6) * uFlow + h4 * 7.0;
     float lead = (fract(x) - 0.5) / uSpacing * uFlow;
     float lit = step(hash(id * 3.7 + floor(x) * 13.1), uChance);
+    if (lit == 0.0 && ring == 0.0) continue;
     float limit = 0.5 / uSpacing;
     float head = exp(-pow(max(-lead, 0.0) / uHead, 2.0)) * smoothstep(-limit, -limit * 0.8, lead);
     float tail = exp(-max(lead, 0.0) / uTail) * smoothstep(limit, limit * 0.55, lead);
     float pulse = (lead < 0.0 ? head : tail) * lit;
-    float ring = uSurge.y * exp(-pow((depth - uSurge.x) / uSurge.z, 2.0));
     pulse = max(pulse, ring);
     float hot = pulse * (lead < 0.0 ? 1.0 : exp(-max(lead, 0.0) / (uTail * 0.35)));
 
-    float core = uPulseWidth * width + 0.35 * uRatio;
     float stroke = smoothstep(core + soft, core - soft, d);
     float bloom = (exp(-d / tight) * 0.7 + exp(-d / wide) * 0.18) * uGlow * reach;
     vec3 tint = mix(uPulse, vec3(1.0), hot * 0.55 * (1.0 - uLight));
@@ -2653,9 +2659,8 @@ const compile = (gl, type, source) => {
   if (!shader) return null;
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
-  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
-  gl.deleteShader(shader);
-  return null;
+  // Let the driver compile both stages together. LINK_STATUS covers either failure.
+  return shader;
 };
 
 const link = gl => {
@@ -2750,6 +2755,7 @@ const link = gl => {
     let raf = 0;
     let last = 0;
     let visible = true;
+    let pendingFrame = null;
 
     const render = () => {
       if (gl.isContextLost()) return;
@@ -2804,6 +2810,8 @@ const link = gl => {
       gl.uniform1f(u.uLight, s.lightMode ? 1 : 0);
       gl.uniform1f(u.uOpacity, s.opacity);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (pendingFrame) gl.deleteSync(pendingFrame);
+      pendingFrame = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     };
 
     const frame = now => {
@@ -2811,6 +2819,11 @@ const link = gl => {
       if (!visible || document.hidden || readingLayout.matches) return;
       const s = settingsRef.current;
       if (!reduce && last && now-last < 32) { raf=requestAnimationFrame(frame); return; }
+      // Never queue more animation work behind a slow GPU. Poll without waiting.
+      if (!reduce && pendingFrame && gl.clientWaitSync(pendingFrame, 0, 0) === gl.TIMEOUT_EXPIRED) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
       last = now;
       const motion = reduce ? 0 : 1;
@@ -2848,10 +2861,12 @@ const link = gl => {
       const height = Math.max(1, container.clientHeight);
       // The fine detail lives in the headline. Bound the background fragment workload on large displays.
       const ratio = Math.min(s.dpr, Math.sqrt(600000 / (width * height)));
+      const w = Math.max(1, Math.round(width * ratio));
+      const h = Math.max(1, Math.round(height * ratio));
+      if (canvas.width === w && canvas.height === h && renderRatio === ratio) return;
       renderRatio = ratio;
-      canvas.width = Math.max(1, Math.round(width * ratio));
-      canvas.height = Math.max(1, Math.round(height * ratio));
-      render();
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== h) canvas.height = h;
       wake();
     };
 
@@ -2929,7 +2944,7 @@ const link = gl => {
       control.setAttribute('aria-pressed',String(reduce));
       control.setAttribute('aria-label',reduce?'Play background motion':'Pause background motion');
       control.textContent=reduce?'▷ MOTION OFF':'Ⅱ MOTION ON';
-      last=0;render();wake();
+      last=0;wake();
     };
     const syncTheme = () => {
       const s=settingsRef.current;
@@ -2937,11 +2952,12 @@ const link = gl => {
       s.cableColor=s.lightMode?'#606954':'#8c9f74';
       s.pulseColor=s.lightMode?'#6c891d':'#c6ff3d';
       s.opacity=s.lightMode?.65:.72;
-      render();wake();
+      wake();
     };
     const toggleMotion = () => { userPaused = !userPaused; syncMotion(); };
     const onContextLost = event => {
       event.preventDefault();
+      pendingFrame = null;
       visible = false;
       cancelAnimationFrame(raf);
       raf = 0;
@@ -2969,6 +2985,7 @@ const link = gl => {
       canvas.removeEventListener('webglcontextrestored',onContextRestored);
       cancelAnimationFrame(raf);
       wakeRef.current = null;
+      if (pendingFrame) gl.deleteSync(pendingFrame);
       resizeObserver.disconnect();
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
