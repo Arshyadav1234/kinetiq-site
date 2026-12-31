@@ -63,7 +63,7 @@
   });
 
   // Industry pages mount their own interactive examples after this shared setup.
-  if (document.body.hasAttribute('data-industry')) return;
+  if (document.body.hasAttribute('data-industry') || document.body.hasAttribute('data-resource')) return;
   // The examples run entirely on the page. No enquiry or external action is triggered.
   const selector = document.querySelector('.selector');
   const views = selector.querySelectorAll('button');

@@ -19,7 +19,13 @@ function attributionFields(input) {
   const points = ['hero', 'navigation', 'services', 'faq', 'footer', 'contact-link', 'form'];
   const campaign = tag(input?.campaign);
   const pages = ['website-development', 'business-automation', 'ai-agent-development',
-    'event-management-website-design', 'distributor-quotation-automation', 'ai-research-agent-for-creators'];
+    'event-management-website-design', 'distributor-quotation-automation', 'ai-research-agent-for-creators',
+    'website-cost-calculator-india',
+    'automation-roi-calculator',
+    'event-website-design-cost-india',
+    'website-form-to-google-sheets',
+    'rfq-to-quote-automation',
+    'youtube-research-agent-vs-chatbot'];
   return [
     ['Source', tag(input?.source) || 'unknown'],
     ['Medium', tag(input?.medium) || 'unknown'],

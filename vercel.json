@@ -7,7 +7,7 @@
       "permanent": true
     },
     {
-      "source": "/:service(website-development|business-automation|ai-agent-development|event-management-website-design|distributor-quotation-automation|ai-research-agent-for-creators)/index.html",
+      "source": "/:service(website-development|business-automation|ai-agent-development|event-management-website-design|distributor-quotation-automation|ai-research-agent-for-creators|website-cost-calculator-india|automation-roi-calculator|event-website-design-cost-india|website-form-to-google-sheets|rfq-to-quote-automation|youtube-research-agent-vs-chatbot)/index.html",
       "destination": "/:service/",
       "permanent": true
     },

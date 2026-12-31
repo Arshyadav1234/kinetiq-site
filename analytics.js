@@ -10,7 +10,13 @@
     '/case-studies/research-agent/':'research-agent',
     '/event-management-website-design/':'event-websites',
     '/distributor-quotation-automation/':'distributor-quotes',
-    '/ai-research-agent-for-creators/':'creator-research'
+    '/ai-research-agent-for-creators/':'creator-research',
+    '/website-cost-calculator-india/':'web-cost-tool',
+    '/automation-roi-calculator/':'roi-tool',
+    '/event-website-design-cost-india/':'event-cost-guide',
+    '/website-form-to-google-sheets/':'sheets-guide',
+    '/rfq-to-quote-automation/':'rfq-guide',
+    '/youtube-research-agent-vs-chatbot/':'creator-guide'
   };
   const path = location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
   if (!Object.hasOwn(pages, path)) return;
@@ -42,6 +48,9 @@
     } catch { /* Analytics failures must never block submitting an enquiry. */ }
   }
   window.kinetiqTrack = track;
+  if (document.body.dataset.resource) {
+    track(document.body.dataset.resource === 'guide' ? 'guide_view' : 'calculator_view');
+  }
   if (document.body.dataset.serviceType) track('service_view', { service:document.body.dataset.serviceType });
   if (document.body.dataset.study) {
     const service = page === 'dreamshowz' ? 'website' : 'ai-agent';
